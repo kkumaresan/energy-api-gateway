@@ -14,6 +14,11 @@ export const config = {
 
   mlServiceUrl: process.env.ML_SERVICE_URL || "http://localhost:8082",
 
+  optimizationServiceUrl:
+    process.env.OPTIMIZATION_SERVICE_URL || "http://localhost:8083",
+
+  alertServiceUrl: process.env.ALERT_SERVICE_URL || "http://localhost:8084",
+
   cors: {
     origin: process.env.CORS_ORIGIN || "*",
   },

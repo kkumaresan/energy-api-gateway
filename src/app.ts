@@ -7,6 +7,8 @@ import { healthRoutes } from "./routes/health.js";
 import { machineRoutes } from "./routes/machines.js";
 import { energyRoutes } from "./routes/energy.js";
 import { mlRoutes } from "./routes/ml.js";
+import { optimizationRoutes } from "./routes/optimization.js";
+import { alertRoutes } from "./routes/alerts.js";
 
 async function buildApp() {
   const app = Fastify({
@@ -27,6 +29,8 @@ async function buildApp() {
   await app.register(machineRoutes);
   await app.register(energyRoutes);
   await app.register(mlRoutes);
+  await app.register(optimizationRoutes);
+  await app.register(alertRoutes);
 
   return app;
 }
