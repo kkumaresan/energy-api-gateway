@@ -1,8 +1,13 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import jwt from "@fastify/jwt";
 
 import { config } from "./config/index.js";
+import { initDb } from "./db/database.js";
 import { setupErrorHandler } from "./middleware/errorHandler.js";
+import { authenticate } from "./middleware/authenticate.js";
+import { authRoutes } from "./routes/auth.js";
+import { deviceRoutes } from "./routes/devices.js";
 import { healthRoutes } from "./routes/health.js";
 import { machineRoutes } from "./routes/machines.js";
 import { energyRoutes } from "./routes/energy.js";
@@ -21,21 +26,35 @@ async function buildApp() {
     },
   });
 
+  // Plugins
   await app.register(cors, { origin: config.cors.origin });
+  await app.register(jwt, { secret: config.jwtSecret });
 
   setupErrorHandler(app);
 
+  // Public routes (no auth required)
   await app.register(healthRoutes);
-  await app.register(machineRoutes);
-  await app.register(energyRoutes);
-  await app.register(mlRoutes);
-  await app.register(optimizationRoutes);
-  await app.register(alertRoutes);
+  await app.register(authRoutes);
+
+  // Protected routes — require valid JWT
+  await app.register(async (protectedApp) => {
+    protectedApp.addHook("preHandler", authenticate);
+    await protectedApp.register(machineRoutes);
+    await protectedApp.register(energyRoutes);
+    await protectedApp.register(mlRoutes);
+    await protectedApp.register(optimizationRoutes);
+    await protectedApp.register(alertRoutes);
+  });
+
+  // Device routes have per-route auth (mixed viewer/plant_manager/admin)
+  await app.register(deviceRoutes);
 
   return app;
 }
 
 async function main() {
+  await initDb();
+
   const app = await buildApp();
 
   try {
